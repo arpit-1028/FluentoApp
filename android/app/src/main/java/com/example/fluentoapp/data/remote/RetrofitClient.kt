@@ -10,7 +10,7 @@ object RetrofitClient {
 
     // Emulator mein localhost = 10.0.2.2
     // Real device pe apna PC ka local IP use karo (e.g. 192.168.1.x)
-    private const val BASE_URL = "http://192.168.1.18:5000/"
+    private const val BASE_URL = "https://fluento-backend-kozv.onrender.com/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

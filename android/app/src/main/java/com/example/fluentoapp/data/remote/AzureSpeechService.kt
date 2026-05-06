@@ -10,7 +10,15 @@ import kotlinx.coroutines.withContext
 class AzureSpeechService {
 
     companion object {
-        private const val TAG = "FluentoAzure"
+        private const val TAG = "FluentoAzure"   // ✅ ADD THIS
+        @Volatile
+        private var activeRecognizer: SpeechRecognizer? = null
+    }
+
+    // 🔴 STOP FUNCTION (THIS IS MISSING)
+    fun stopRecording() {
+        android.util.Log.d("FluentoAzure", "🛑 Stop called")
+        activeRecognizer?.stopContinuousRecognitionAsync()
     }
 
     suspend fun assessPronunciation(referenceText: String): PronunciationResult {

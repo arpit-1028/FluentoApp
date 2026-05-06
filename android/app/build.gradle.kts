@@ -1,3 +1,14 @@
+import java.util.Properties
+
+// local.properties manually load karo
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+
+
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -9,12 +20,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        val azureKey = localProperties.getProperty("SPEECH_KEY")
+            ?: throw GradleException("SPEECH_KEY not found in local.properties")
 
-        buildConfigField(
-            "String",
-            "AZURE_API_KEY",
-            "\"${project.findProperty("SPEECH_KEY")}\""
-        )
+        buildConfigField("String", "AZURE_API_KEY", "\"$azureKey\"")
         applicationId = "com.example.fluentoapp"
         minSdk = 26
         targetSdk = 36

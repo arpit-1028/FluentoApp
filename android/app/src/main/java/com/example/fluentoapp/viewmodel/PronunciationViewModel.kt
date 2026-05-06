@@ -21,12 +21,12 @@ enum class RecordingState {
 data class PronunciationUiState(
     val recordingState: RecordingState          = RecordingState.IDLE,
     val currentWord:    String                  = "",
-    val wordIndex:      Int                     = 0,   // words list mein position
+    val wordIndex:      Int                     = 0,
     val result:         PronunciationScoreData? = null,
+    val transcript:     String                  = "",  // user ne kya bola
     val errorMessage:   String?                 = null,
-    val isComplete:     Boolean                 = false // sab words ho gaye
+    val isComplete:     Boolean                 = false
 )
-
 class PronunciationViewModel(
     private val repository: PronunciationRepository,
     private val level:      String
@@ -51,25 +51,18 @@ class PronunciationViewModel(
         if (state.recordingState != RecordingState.IDLE) return
 
         viewModelScope.launch {
-            // RECORDING state — waveform dikhega, Azure internally sun raha hai
-            // Yahan rukna zaroori hai — Azure khud detect karta hai jab speech khatam ho
             _uiState.value = state.copy(recordingState = RecordingState.RECORDING)
-
             android.util.Log.d("FluentoApp", "🎤 Recording started for: ${state.currentWord}")
 
-            // Azure assess karo — yeh function tab tak block karta hai
-            // jab tak user bolta rahe + silence detect na ho
-            // Is wajah se RECORDING state puri listening ke dauran dikhta hai
             when (val result = repository.assessAndSave(state.currentWord, level)) {
                 is AuthResult.Success -> {
-                    android.util.Log.d("FluentoApp", "✅ Score: overall=${result.data.overallScore}, accuracy=${result.data.accuracyScore}")
                     _uiState.value = _uiState.value.copy(
                         recordingState = RecordingState.DONE,
-                        result         = result.data
+                        result         = result.data,
+                        transcript     = result.data.transcript  // save karo
                     )
                 }
                 is AuthResult.Error -> {
-                    android.util.Log.e("FluentoApp", "❌ Error: ${result.message}")
                     _uiState.value = _uiState.value.copy(
                         recordingState = RecordingState.IDLE,
                         errorMessage   = result.message
@@ -77,6 +70,11 @@ class PronunciationViewModel(
                 }
             }
         }
+    }
+    fun stopRecording() {
+        android.util.Log.d("FluentoApp", "🛑 Stop requested by user")
+        repository.stopRecording()  // Azure ko signal bhejo
+        _uiState.value = _uiState.value.copy(recordingState = RecordingState.PROCESSING)
     }
 
     // Next word pe jao

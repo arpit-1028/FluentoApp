@@ -19,6 +19,10 @@ class PronunciationRepository(
         val token = tokenDataStore.tokenFlow.first() ?: ""
         return "Bearer $token"
     }
+    // stopRecording function add karo
+    fun stopRecording() {
+        speechService.stopRecording()
+    }
 
     // Step 1: Azure se pronunciation assess karo
     // Step 2: Score backend pe save karo

@@ -4,6 +4,7 @@ package com.example.fluentoapp.data.remote.dto
 // Yeh data class Azure SDK ke callback mein milega
 data class PronunciationResult(
     val word:              String,
+    val transcript:        String = "",  // user ne kya bola
     val accuracyScore:     Double,
     val fluencyScore:      Double,
     val completenessScore: Double,
@@ -31,5 +32,6 @@ data class PronunciationScoreData(
     val fluencyScore:      Int,
     val completenessScore: Int,
     val xpEarned:          Int,
-    val totalXP:           Int
+    val totalXP:           Int,
+    val transcript:        String = ""
 )
